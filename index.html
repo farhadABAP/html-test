@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C_ABAPD Complete Study Guide</title>
+    <title>RAP</title>
     <style>
         :root {
             --bg-color: #1e1e1e;
@@ -136,7 +136,7 @@
         <div class="nav-item" onclick="showTab('step5', this)">5. Behavior Implementation</div>
         <div class="nav-item" onclick="showTab('step6', this)">6. Service Definition</div>
         <div class="nav-item" onclick="showTab('step7', this)">7. Service Binding</div>
-        <div class="nav-item" onclick="showTab('flow', this)" style="color: #4caf50; font-weight: bold; margin-top: 20px;">📊 How it all connects</div>
+        <div class="nav-item" onclick="showTab('flow', this)" style="color: #4caf50; font-weight: bold; margin-top: 20px;">How it all connects</div>
     </div>
 
     <div class="content">
@@ -146,7 +146,7 @@
             <h1>1. Database Table (ZAI_ORDER)</h1>
             <p>The physical storage. This is where the data actually lives on the HANA database.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> In ABAP Cloud, tables MUST have the <code>@AbapCatalog.tableCategory</code> and <code>deliveryClass</code> annotations. If you forget them, the table won't activate.
+                <strong>Hint:</strong> In ABAP Cloud, tables MUST have the <code>@AbapCatalog.tableCategory</code> and <code>deliveryClass</code> annotations. If you forget them, the table won't activate.
             </div>
             <pre><code><span class="kw">@EndUserText.label</span> : <span class="str">'AI Received Orders'</span>
 <span class="kw">@AbapCatalog.enhancement.category</span> : <span class="kw">#NOT_EXTENSIBLE</span>
@@ -167,7 +167,7 @@
             <h1>2. Base CDS View (ZI_AI_ORDER)</h1>
             <p>The data model layer. It reads from the table and prepares the data for the business logic.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> The "Z" prefix means it's custom. The "I" means it's an "Interface" (or Base) view. It is strictly for the backend, not the UI.
+                <strong>Hint:</strong> The "Z" prefix means it's custom. The "I" means it's an "Interface" (or Base) view. It is strictly for the backend, not the UI.
             </div>
             <pre><code><span class="kw">@AccessControl.authorizationCheck</span>: <span class="kw">#NOT_REQUIRED</span>
 <span class="kw">@EndUserText.label</span>: <span class="str">'AI Order Base View'</span>
@@ -185,7 +185,7 @@
             <h1>3. Projection CDS View (ZC_AI_ORDER)</h1>
             <p>The UI/Consumption layer. This is what the outside world (Fiori, APIs) sees.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> The line <code>provider contract transactional_query</code> is the magic phrase that turns a simple view into a transactional RAP BO.
+                <strong>Hint:</strong> The line <code>provider contract transactional_query</code> is the magic phrase that turns a simple view into a transactional RAP BO.
             </div>
             <pre><code><span class="kw">@AccessControl.authorizationCheck</span>: <span class="kw">#NOT_REQUIRED</span>
 <span class="kw">@EndUserText.label</span>: <span class="str">'AI Order Projection View'</span>
@@ -207,7 +207,7 @@
             <h1>4. Behavior Definition</h1>
             <p>The rulebook. It tells the framework what operations (Create, Update, Delete) are allowed and hooks in custom validations.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> If the question asks for a <strong>Managed</strong> scenario, you write <code>managed implementation in class...</code>. If it asks for <strong>Unmanaged</strong>, you write <code>unmanaged implementation...</code>.
+                <strong>Hint:</strong> If the question asks for a <strong>Managed</strong> scenario, you write <code>managed implementation in class...</code>. If it asks for <strong>Unmanaged</strong>, you write <code>unmanaged implementation...</code>.
             </div>
             <pre><code><span class="kw">managed implementation in class</span> zbp_i_ai_order <span class="kw">unique</span>;
 <span class="kw">strict</span> ( 2 );
@@ -230,7 +230,7 @@
             <h1>5. Behavior Implementation (ABAP Logic)</h1>
             <p>The actual ABAP code. This is where you write the business logic for the validation.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> Remember the difference between <code>failed</code> (stops the database save) and <code>reported</code> (sends the error message to the user/AI).
+                <strong>Hint:</strong> Remember the difference between <code>failed</code> (stops the database save) and <code>reported</code> (sends the error message to the user/AI).
             </div>
             <pre><code><span class="kw">CLASS</span> lhc_AIOrder <span class="kw">DEFINITION INHERITING FROM</span> cl_abap_behavior_handler.
   <span class="kw">PRIVATE SECTION</span>.
@@ -270,7 +270,7 @@
             <h1>6. Service Definition</h1>
             <p>The "Menu". It simply lists which CDS views are allowed to be exposed to the outside world.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> You always expose the Projection View (<code>ZC_...</code>), NEVER the Base View (<code>ZI_...</code>). This protects your core logic.
+                <strong>Hint:</strong> You always expose the Projection View (<code>ZC_...</code>), NEVER the Base View (<code>ZI_...</code>). This protects your core logic.
             </div>
             <pre><code><span class="kw">@EndUserText.label</span>: <span class="str">'Service Definition for AI Orders'</span>
 <span class="kw">define service</span> ZSD_AI_ORDER {
@@ -283,7 +283,7 @@
             <h1>7. Service Binding</h1>
             <p>The "Waiter". This is the actual creation of the OData V4 API endpoint that the AI (or Postman) will call.</p>
             <div class="hint-box">
-                <strong>Exam Hint:</strong> You don't write code for the Service Binding. You create it in Eclipse, select <strong>OData V4 - UI</strong> (or Web API), bind it to the Service Definition, and click <strong>Publish</strong>. The generated URL is what you paste into Postman!
+                <strong>Hint:</strong> You don't write code for the Service Binding. You create it in Eclipse, select <strong>OData V4 - UI</strong> (or Web API), bind it to the Service Definition, and click <strong>Publish</strong>. The generated URL is what you paste into Postman!
             </div>
             <p style="font-size: 16px; color: #4caf50; margin-top: 30px;">
                 ✔️ No ABAP code required here.<br>
