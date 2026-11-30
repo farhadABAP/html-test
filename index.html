@@ -3,106 +3,292 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Order Receiver - SAP Integration</title>
+    <title>C_ABAPD Study Guide - RAP Project</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h1 { color: #0a6ed1; border-bottom: 2px solid #0a6ed1; padding-bottom: 10px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .form-group { margin-bottom: 15px; }
-        label { font-weight: bold; display: block; margin-bottom: 5px; }
-        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-        button { background-color: #0a6ed1; color: white; border: none; padding: 12px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.3s; }
-        button:hover { background-color: #0854a0; }
-        button.simulate { background-color: #6c757d; }
-        button.simulate:hover { background-color: #5a6268; }
-        pre { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-size: 14px; }
-        #response { margin-top: 20px; padding: 15px; border-radius: 5px; font-weight: bold; display: none; }
-        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .status-badge { display: inline-block; padding: 5px 10px; border-radius: 15px; font-size: 12px; color: white; background: #dc3545; margin-bottom: 15px; }
+        :root {
+            --bg-color: #1e1e1e;
+            --sidebar-bg: #252526;
+            --text-color: #d4d4d4;
+            --accent-color: #007acc;
+            --code-bg: #1e1e1e;
+            --syntax-keyword: #569cd6;
+            --syntax-string: #ce9178;
+            --syntax-comment: #6a9955;
+            --hint-bg: #2d2d2d;
+            --hint-border: #ffc107;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid #333;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            font-size: 16px;
+            color: #fff;
+            padding: 0 20px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background-color: #2a2d2e;
+        }
+
+        .nav-item.active {
+            background-color: #37373d;
+            border-left-color: var(--accent-color);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* Main Content Area */
+        .content {
+            flex: 1;
+            padding: 30px 50px;
+            overflow-y: auto;
+        }
+
+        .code-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .code-section.active {
+            display: block;
+        }
+
+        h1 {
+            color: #fff;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #a0a0a0;
+        }
+
+        .hint-box {
+            background-color: var(--hint-bg);
+            border-left: 4px solid var(--hint-border);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .hint-box strong {
+            color: var(--hint-border);
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Simple Syntax Highlighting */
+        .kw { color: var(--syntax-keyword); font-weight: bold; }
+        .str { color: var(--syntax-string); }
+        .cmt { color: var(--syntax-comment); font-style: italic; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>🤖 AI Order Extraction Simulator</h1>
-    <span class="status-badge" id="connection-status">SAP BTP Backend: OFFLINE (Simulated)</span>
-    <p>This tool simulates an AI Agent extracting order data from an email and sending it to an SAP RAP OData service via JSON.</p>
-
-    <div class="grid">
-        <div>
-            <h3>1. AI Extracted Data</h3>
-            <div class="form-group">
-                <label>Order ID</label>
-                <input type="number" id="orderId" value="1001">
-            </div>
-            <div class="form-group">
-                <label>Customer Name</label>
-                <input type="text" id="customer" value="Siemens AG">
-            </div>
-            <div class="form-group">
-                <label>Material</label>
-                <input type="text" id="material" value="AI-Software-License">
-            </div>
-            <div class="form-group">
-                <label>Quantity (Try -5 for Error Test)</label>
-                <input type="number" id="quantity" value="-5">
-            </div>
-            <button class="simulate" onclick="generateJSON()">Generate JSON Payload</button>
-        </div>
-
-        <div>
-            <h3>2. JSON Payload (To SAP)</h3>
-            <pre id="jsonOutput">{}</pre>
-            <button onclick="sendToSAP()">🚀 Send to SAP OData Service</button>
-        </div>
+    <div class="sidebar">
+        <h2>Project Steps</h2>
+        <div class="nav-item active" onclick="showTab('step1', this)">1. Database Table</div>
+        <div class="nav-item" onclick="showTab('step2', this)">2. Base CDS View</div>
+        <div class="nav-item" onclick="showTab('step3', this)">3. Projection CDS View</div>
+        <div class="nav-item" onclick="showTab('step4', this)">4. Behavior Definition</div>
+        <div class="nav-item" onclick="showTab('step5', this)">5. Behavior Implementation</div>
     </div>
 
-    <div id="response"></div>
-</div>
-
-<script>
-    // Function to generate the JSON display
-    function generateJSON() {
-        const payload = {
-            order_id: parseInt(document.getElementById('orderId').value),
-            customer_name: document.getElementById('customer').value,
-            material: document.getElementById('material').value,
-            quantity: parseInt(document.getElementById('quantity').value),
-            order_status: "NEW"
-        };
-        document.getElementById('jsonOutput').textContent = JSON.stringify(payload, null, 4);
-        document.getElementById('response').style.display = 'none';
-        return payload;
-    }
-
-    // Function to simulate sending to SAP
-    function sendToSAP() {
-        const payload = generateJSON();
-        const responseDiv = document.getElementById('response');
+    <div class="content">
         
-        responseDiv.style.display = 'block';
-        responseDiv.className = '';
-        responseDiv.innerHTML = "⏳ Sending to SAP RAP Service...";
+        <!-- STEP 1 -->
+        <div id="step1" class="code-section active">
+            <h1>1. Database Table (ZAI_ORDER)</h1>
+            <p>This is the physical database table where the AI order data will be saved.</p>
+            <div class="hint-box">
+                <strong>Exam Hint:</strong> Notice the <code>@AbapCatalog.tableCategory</code> and <code>deliveryClass</code> annotations. In modern ABAP Cloud, these are mandatory to define how the table is handled by the database.
+            </div>
+            <pre><code><span class="kw">@EndUserText.label</span> : <span class="str">'AI Received Orders'</span>
+<span class="kw">@AbapCatalog.enhancement.category</span> : <span class="kw">#NOT_EXTENSIBLE</span>
+<span class="kw">@AbapCatalog.tableCategory</span> : <span class="kw">#TRANSPARENT</span>
+<span class="kw">@AbapCatalog.deliveryClass</span> : <span class="kw">#A</span>
+<span class="kw">define table</span> zai_order {
+  <span class="kw">key</span> client      : abap.clnt <span class="kw">not null</span>;
+  <span class="kw">key</span> order_id    : abap.int4 <span class="kw">not null</span>;
+  customer_name   : abap.char(50);
+  material        : abap.char(40);
+  quantity        : abap.int4;
+  order_status    : abap.char(10);
+}</code></pre>
+        </div>
 
-        // SIMULATION: Checking if quantity is negative to mimic your ABAP Validation
-        setTimeout(() => {
-            if (payload.quantity <= 0) {
-                // This mimics your ABAP RAP Validation Error
-                responseDiv.className = 'error';
-                responseDiv.innerHTML = "❌ 400 Bad Request<br><br><strong>Integration Error:</strong> AI extracted invalid quantity! (Validation failed in ABAP)";
-            } else {
-                // This mimics a successful creation
-                responseDiv.className = 'success';
-                responseDiv.innerHTML = "✅ 201 Created<br><br>Order successfully saved to SAP Database.";
-            }
-        }, 1000); // 1 second delay to look like a network request
-    }
+        <!-- STEP 2 -->
+        <div id="step2" class="code-section">
+            <h1>2. Base CDS View (ZI_AI_ORDER)</h1>
+            <p>The "Interface" or "Base" view sits directly on top of the database table. It defines the core data model.</p>
+            <div class="hint-box">
+                <strong>Exam Hint:</strong> We use <code>define root view</code> because this is the root entity of our RAP Business Object. It has no associations pointing *to* it in this simple project.
+            </div>
+            <pre><code><span class="kw">@AccessControl.authorizationCheck</span>: <span class="kw">#NOT_REQUIRED</span>
+<span class="kw">@EndUserText.label</span>: <span class="str">'AI Order Base View'</span>
+<span class="kw">define root view</span> ZI_AI_ORDER <span class="kw">as select from</span> zai_order {
+  <span class="kw">key</span> order_id,
+      customer_name,
+      material,
+      quantity,
+      order_status
+}</code></pre>
+        </div>
 
-    // Initialize JSON on load
-    generateJSON();
-</script>
+        <!-- STEP 3 -->
+        <div id="step3" class="code-section">
+            <h1>3. Projection CDS View (ZC_AI_ORDER)</h1>
+            <p>The "Consumption" view is what gets exposed to the UI or API. It allows you to add UI-specific annotations without messing up the base model.</p>
+            <div class="hint-box">
+                <strong>Exam Hint:</strong> The <code>provider contract transactional_query</code> line is crucial. It tells the RAP framework that this view is ready for transactional operations (Create, Update, Delete).
+            </div>
+            <pre><code><span class="kw">@AccessControl.authorizationCheck</span>: <span class="kw">#NOT_REQUIRED</span>
+<span class="kw">@EndUserText.label</span>: <span class="str">'AI Order Projection View'</span>
+<span class="kw">@UI.headerInfo</span>: { typeName: <span class="str">'AI Order'</span>, typeNamePlural: <span class="str">'AI Orders'</span> }
+<span class="kw">define root view entity</span> ZC_AI_ORDER
+  <span class="kw">provider contract transactional_query</span>
+  <span class="kw">as projection on</span> ZI_AI_ORDER
+{
+  <span class="kw">key</span> order_id,
+      customer_name,
+      material,
+      quantity,
+      order_status
+}</code></pre>
+        </div>
 
+        <!-- STEP 4 -->
+        <div id="step4" class="code-section">
+            <h1>4. Behavior Definition (ZI_AI_ORDER)</h1>
+            <p>This is the rulebook. It tells the framework that the object is managed (auto-handles DB save) and hooks in our validation.</p>
+            <div class="hint-box">
+                <strong>Exam Hint:</strong> The line <code>validation validateQuantity on save { field quantity; }</code> is what the exam will look for. It proves you know how to trigger a check right before the data is committed.
+            </div>
+            <pre><code><span class="kw">managed implementation in class</span> zbp_i_ai_order <span class="kw">unique</span>;
+<span class="kw">strict</span> ( 2 );
+
+<span class="kw">define behavior for</span> ZI_AI_ORDER <span class="kw">alias</span> AIOrder
+<span class="kw">persistent table</span> zai_order
+<span class="kw">lock master</span>
+<span class="kw">authorization master</span> ( instance )
+{
+  create;
+  update;
+  delete;
+  
+  <span class="kw">validation</span> validateQuantity <span class="kw">on save</span> { <span class="kw">field</span> quantity; }
+}</code></pre>
+        </div>
+
+        <!-- STEP 5 -->
+        <div id="step5" class="code-section">
+            <h1>5. Behavior Implementation (ABAP Logic)</h1>
+            <p>Here is the actual ABAP code that reads the incoming AI data, checks if the quantity is negative, and throws an error if it is.</p>
+            <div class="hint-box">
+                <strong>Exam Hint:</strong> In the exam, you will be asked to fill in the <code>failed</code> and <code>reported</code> structures. Remember, <code>failed</code> stops the database commit, and <code>reported</code> sends the error message back to the UI (or to Postman).
+            </div>
+            <pre><code><span class="kw">CLASS</span> lhc_AIOrder <span class="kw">DEFINITION INHERITING FROM</span> cl_abap_behavior_handler.
+  <span class="kw">PRIVATE SECTION</span>.
+    <span class="kw">METHODS</span> validateQuantity <span class="kw">FOR VALIDATE ON SAVE</span>
+      <span class="kw">IMPORTING</span> keys <span class="kw">FOR</span> AIOrder~validateQuantity.
+<span class="kw">ENDCLASS</span>.
+
+<span class="kw">CLASS</span> lhc_AIOrder <span class="kw">IMPLEMENTATION</span>.
+  <span class="kw">METHOD</span> validateQuantity.
+    <span class="cmt">" 1. Read the data being saved from the API</span>
+    <span class="kw">READ ENTITIES OF</span> ZI_AI_ORDER <span class="kw">IN LOCAL MODE</span>
+      <span class="kw">ENTITY</span> AIOrder
+        <span class="kw">FIELDS</span> ( quantity )
+        <span class="kw">WITH CORRESPONDING</span> #( keys )
+      <span class="kw">RESULT</span> DATA(orders).
+
+    <span class="cmt">" 2. Check the rule (Quantity cannot be 0 or negative)</span>
+    <span class="kw">LOOP AT</span> orders <span class="kw">INTO</span> DATA(order).
+      <span class="kw">IF</span> order-quantity &lt;= 0.
+        
+        <span class="cmt">" 3. Add to FAILED table (prevents DB save)</span>
+        <span class="kw">APPEND VALUE</span> #( %tky = order-%tky ) <span class="kw">TO</span> failed-aiorder.
+        
+        <span class="cmt">" 4. Add to REPORTED table (shows error message)</span>
+        <span class="kw">APPEND VALUE</span> #( 
+          %tky = order-%tky
+          %msg = <span class="kw">new_message_with_text</span>(
+            severity = if_abap_behv_message=&gt;severity-error
+            text     = <span class="str">'Integration Error: AI extracted invalid quantity!'</span>
+          ) 
+        ) <span class="kw">TO</span> reported-aiorder.
+        
+      <span class="kw">ENDIF</span>.
+    <span class="kw">ENDLOOP</span>.
+  <span class="kw">ENDMETHOD</span>.
+<span class="kw">ENDCLASS</span>.</code></pre>
+        </div>
+
+    </div>
+
+    <script>
+        function showTab(tabId, element) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.code-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+
+            // Remove active class from all nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // Show selected section and set nav item active
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+    </script>
 </body>
 </html>
