@@ -1,343 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The RAP Lifecycle</title>
-    <style>
-        :root {
-            --bg-color: #1e1e1e;
-            --sidebar-bg: #252526;
-            --text-color: #d4d4d4;
-            --accent-color: #007acc;
-            --code-bg: #1e1e1e;
-            --syntax-keyword: #569cd6;
-            --syntax-string: #ce9178;
-            --syntax-comment: #6a9955;
-            --hint-bg: #2d2d2d;
-            --hint-border: #ffc107;
-            --success-color: #4caf50;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .sidebar {
-            width: 260px;
-            background-color: var(--sidebar-bg);
-            border-right: 1px solid #333;
-            padding-top: 20px;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-
-        .sidebar h2 {
-            font-size: 14px;
-            color: #fff;
-            padding: 0 20px;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 10px;
-        }
-
-        .nav-item {
-            padding: 12px 20px;
-            cursor: pointer;
-            border-left: 3px solid transparent;
-            transition: all 0.2s;
-            font-size: 14px;
-        }
-
-        .nav-item:hover { background-color: #2a2d2e; }
-
-        .nav-item.active {
-            background-color: #37373d;
-            border-left-color: var(--accent-color);
-            color: #fff;
-            font-weight: bold;
-        }
-
-        .content {
-            flex: 1;
-            padding: 30px 50px;
-            overflow-y: auto;
-        }
-
-        .code-section { display: none; animation: fadeIn 0.3s ease-in-out; }
-        .code-section.active { display: block; }
-
-        h1 {
-            color: #fff;
-            border-bottom: 1px solid #444;
-            padding-bottom: 10px;
-            margin-top: 0;
-            font-size: 24px;
-        }
-
-        p { line-height: 1.6; color: #a0a0a0; font-size: 15px; }
-
-        .hint-box {
-            background-color: var(--hint-bg);
-            border-left: 4px solid var(--hint-border);
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 0 5px 5px 0;
-            font-size: 14px;
-            color: #e0e0e0;
-        }
-
-        .hint-box strong { color: var(--hint-border); }
-
-        pre {
-            background-color: var(--code-bg);
-            padding: 20px;
-            border-radius: 8px;
-            border: 1px solid #333;
-            overflow-x: auto;
-            font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .kw { color: var(--syntax-keyword); font-weight: bold; }
-        .str { color: var(--syntax-string); }
-        .cmt { color: var(--syntax-comment); font-style: italic; }
-
-        /* Flowchart styles */
-        .flow-container { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-        .flow-step { background: #2d2d2d; padding: 15px; border-radius: 5px; border-left: 4px solid var(--accent-color); }
-        .flow-arrow { text-align: center; color: #555; font-size: 20px; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notizen</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background:#f4f7f6; margin:0; padding:16px; color:#222; }
+  h1 { font-size:20px; color:#1f4e79; margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .panel { background:#fff; border-radius:10px; padding:12px; box-shadow:0 2px 8px rgba(0,0,0,.08); display:flex; flex-direction:column; }
+  label { font-weight:bold; font-size:14px; margin-bottom:6px; display:block; }
+  textarea { width:100%; height:60vh; min-height:260px; padding:10px; font-size:13px; line-height:1.45; border:1px solid #ccc; border-radius:6px; resize:vertical; font-family: Consolas, monospace; }
+  .btns { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  button { flex:1; background:#0a6ed1; color:#fff; border:none; padding:10px 12px; border-radius:6px; font-weight:bold; font-size:14px; cursor:pointer; }
+  button:active { background:#0854a0; }
+  button.sec { background:#6c757d; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111; color:#fff; padding:10px 16px; border-radius:20px; font-size:13px; display:none; z-index:99; }
+  .counter { font-size:12px; color:#666; margin-top:4px; }
+  @media (max-width: 800px) { .grid { grid-template-columns:1fr; } textarea { height:38vh; } }
+</style>
 </head>
 <body>
 
-    <div class="sidebar">
-        <h2>The RAP Lifecycle</h2>
-        <div class="nav-item active" onclick="showTab('step1', this)">1. Database Table</div>
-        <div class="nav-item" onclick="showTab('step2', this)">2. Base CDS View</div>
-        <div class="nav-item" onclick="showTab('step3', this)">3. Projection View</div>
-        <div class="nav-item" onclick="showTab('step4', this)">4. Behavior Definition</div>
-        <div class="nav-item" onclick="showTab('step5', this)">5. Behavior Implementation</div>
-        <div class="nav-item" onclick="showTab('step6', this)">6. Service Definition</div>
-        <div class="nav-item" onclick="showTab('step7', this)">7. Service Binding</div>
-        <div class="nav-item" onclick="showTab('flow', this)" style="color: #4caf50; font-weight: bold; margin-top: 20px;">How it all connects</div>
+<h1>Notizen</h1>
+
+<div class="grid">
+  <div class="panel">
+    <label for="inputText">Eingabe</label>
+    <textarea id="inputText" placeholder="Text eingeben..."></textarea>
+    <div class="btns">
+      <button onclick="transport()">Übernehmen</button>
+      <button class="sec" onclick="clearAll()">Leeren</button>
     </div>
+    <div class="counter" id="counter1">0 Zeichen</div>
+  </div>
 
-    <div class="content">
-        
-        <!-- STEP 1 -->
-        <div id="step1" class="code-section active">
-            <h1>1. Database Table (ZAI_ORDER)</h1>
-            <p>The physical storage. This is where the data actually lives on the HANA database.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> In ABAP Cloud, tables MUST have the <code>@AbapCatalog.tableCategory</code> and <code>deliveryClass</code> annotations. If you forget them, the table won't activate.
-            </div>
-            <pre><code><span class="kw">@EndUserText.label</span> : <span class="str">'AI Received Orders'</span>
-<span class="kw">@AbapCatalog.enhancement.category</span> : <span class="kw">#NOT_EXTENSIBLE</span>
-<span class="kw">@AbapCatalog.tableCategory</span> : <span class="kw">#TRANSPARENT</span>
-<span class="kw">@AbapCatalog.deliveryClass</span> : <span class="kw">#A</span>
-<span class="kw">define table</span> zai_order {
-  <span class="kw">key</span> client      : abap.clnt <span class="kw">not null</span>;
-  <span class="kw">key</span> order_id    : abap.int4 <span class="kw">not null</span>;
-  customer_name   : abap.char(50);
-  material        : abap.char(40);
-  quantity        : abap.int4;
-  order_status    : abap.char(10);
-}</code></pre>
-        </div>
-
-        <!-- STEP 2 -->
-        <div id="step2" class="code-section">
-            <h1>2. Base CDS View (ZI_AI_ORDER)</h1>
-            <p>The data model layer. It reads from the table and prepares the data for the business logic.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> The "Z" prefix means it's custom. The "I" means it's an "Interface" (or Base) view. It is strictly for the backend, not the UI.
-            </div>
-            <pre><code><span class="kw">@AccessControl.authorizationCheck</span>: <span class="kw">#NOT_REQUIRED</span>
-<span class="kw">@EndUserText.label</span>: <span class="str">'AI Order Base View'</span>
-<span class="kw">define root view</span> ZI_AI_ORDER <span class="kw">as select from</span> zai_order {
-  <span class="kw">key</span> order_id,
-      customer_name,
-      material,
-      quantity,
-      order_status
-}</code></pre>
-        </div>
-
-        <!-- STEP 3 -->
-        <div id="step3" class="code-section">
-            <h1>3. Projection CDS View (ZC_AI_ORDER)</h1>
-            <p>The UI/Consumption layer. This is what the outside world (Fiori, APIs) sees.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> The line <code>provider contract transactional_query</code> is the magic phrase that turns a simple view into a transactional RAP BO.
-            </div>
-            <pre><code><span class="kw">@AccessControl.authorizationCheck</span>: <span class="kw">#NOT_REQUIRED</span>
-<span class="kw">@EndUserText.label</span>: <span class="str">'AI Order Projection View'</span>
-<span class="kw">@UI.headerInfo</span>: { typeName: <span class="str">'AI Order'</span>, typeNamePlural: <span class="str">'AI Orders'</span> }
-<span class="kw">define root view entity</span> ZC_AI_ORDER
-  <span class="kw">provider contract transactional_query</span>
-  <span class="kw">as projection on</span> ZI_AI_ORDER
-{
-  <span class="kw">key</span> order_id,
-      customer_name,
-      material,
-      quantity,
-      order_status
-}</code></pre>
-        </div>
-
-        <!-- STEP 4 -->
-        <div id="step4" class="code-section">
-            <h1>4. Behavior Definition</h1>
-            <p>The rulebook. It tells the framework what operations (Create, Update, Delete) are allowed and hooks in custom validations.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> If the question asks for a <strong>Managed</strong> scenario, you write <code>managed implementation in class...</code>. If it asks for <strong>Unmanaged</strong>, you write <code>unmanaged implementation...</code>.
-            </div>
-            <pre><code><span class="kw">managed implementation in class</span> zbp_i_ai_order <span class="kw">unique</span>;
-<span class="kw">strict</span> ( 2 );
-
-<span class="kw">define behavior for</span> ZI_AI_ORDER <span class="kw">alias</span> AIOrder
-<span class="kw">persistent table</span> zai_order
-<span class="kw">lock master</span>
-<span class="kw">authorization master</span> ( instance )
-{
-  create;
-  update;
-  delete;
-  
-  <span class="kw">validation</span> validateQuantity <span class="kw">on save</span> { <span class="kw">field</span> quantity; }
-}</code></pre>
-        </div>
-
-        <!-- STEP 5 -->
-        <div id="step5" class="code-section">
-            <h1>5. Behavior Implementation (ABAP Logic)</h1>
-            <p>The actual ABAP code. This is where you write the business logic for the validation.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> Remember the difference between <code>failed</code> (stops the database save) and <code>reported</code> (sends the error message to the user/AI).
-            </div>
-            <pre><code><span class="kw">CLASS</span> lhc_AIOrder <span class="kw">DEFINITION INHERITING FROM</span> cl_abap_behavior_handler.
-  <span class="kw">PRIVATE SECTION</span>.
-    <span class="kw">METHODS</span> validateQuantity <span class="kw">FOR VALIDATE ON SAVE</span>
-      <span class="kw">IMPORTING</span> keys <span class="kw">FOR</span> AIOrder~validateQuantity.
-<span class="kw">ENDCLASS</span>.
-
-<span class="kw">CLASS</span> lhc_AIOrder <span class="kw">IMPLEMENTATION</span>.
-  <span class="kw">METHOD</span> validateQuantity.
-    <span class="kw">READ ENTITIES OF</span> ZI_AI_ORDER <span class="kw">IN LOCAL MODE</span>
-      <span class="kw">ENTITY</span> AIOrder <span class="kw">FIELDS</span> ( quantity )
-      <span class="kw">WITH CORRESPONDING</span> #( keys )
-      <span class="kw">RESULT</span> DATA(orders).
-
-    <span class="kw">LOOP AT</span> orders <span class="kw">INTO</span> DATA(order).
-      <span class="kw">IF</span> order-quantity &lt;= 0.
-        
-        <span class="cmt">" Stop the save</span>
-        <span class="kw">APPEND VALUE</span> #( %tky = order-%tky ) <span class="kw">TO</span> failed-aiorder.
-        
-        <span class="cmt">" Send the error message back</span>
-        <span class="kw">APPEND VALUE</span> #( 
-          %tky = order-%tky
-          %msg = <span class="kw">new_message_with_text</span>(
-            severity = if_abap_behv_message=&gt;severity-error
-            text     = <span class="str">'Integration Error: AI extracted invalid quantity!'</span>
-          ) ) <span class="kw">TO</span> reported-aiorder.
-          
-      <span class="kw">ENDIF</span>.
-    <span class="kw">ENDLOOP</span>.
-  <span class="kw">ENDMETHOD</span>.
-<span class="kw">ENDCLASS</span>.</code></pre>
-        </div>
-
-        <!-- STEP 6 -->
-        <div id="step6" class="code-section">
-            <h1>6. Service Definition</h1>
-            <p>The "Menu". It simply lists which CDS views are allowed to be exposed to the outside world.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> You always expose the Projection View (<code>ZC_...</code>), NEVER the Base View (<code>ZI_...</code>). This protects your core logic.
-            </div>
-            <pre><code><span class="kw">@EndUserText.label</span>: <span class="str">'Service Definition for AI Orders'</span>
-<span class="kw">define service</span> ZSD_AI_ORDER {
-  <span class="kw">expose</span> ZC_AI_ORDER <span class="kw">as</span> AIOrder;
-}</code></pre>
-        </div>
-
-        <!-- STEP 7 -->
-        <div id="step7" class="code-section">
-            <h1>7. Service Binding</h1>
-            <p>The "Waiter". This is the actual creation of the OData V4 API endpoint that the AI (or Postman) will call.</p>
-            <div class="hint-box">
-                <strong>Hint:</strong> You don't write code for the Service Binding. You create it in Eclipse, select <strong>OData V4 - UI</strong> (or Web API), bind it to the Service Definition, and click <strong>Publish</strong>. The generated URL is what you paste into Postman!
-            </div>
-            <p style="font-size: 16px; color: #4caf50; margin-top: 30px;">
-                ✔️ No ABAP code required here.<br>
-                ✔️ Click "Publish" in Eclipse.<br>
-                ✔️ Copy the URL and send your JSON!
-            </p>
-        </div>
-
-        <!-- FLOW -->
-        <div id="flow" class="code-section">
-            <h1>How the Architecture Connects</h1>
-            <p>When the AI sends a JSON request, here is the exact order of operations in the backend:</p>
-            
-            <div class="flow-container">
-                <div class="flow-step">
-                    <strong>1. Service Binding (OData API)</strong><br>
-                    Receives the HTTP POST request from Postman/AI with the JSON payload.
-                </div>
-                <div class="flow-arrow">⬇️</div>
-                <div class="flow-step">
-                    <strong>2. Behavior Definition</strong><br>
-                    Recognizes the <code>create</code> operation and triggers the <code>validateQuantity</code> hook.
-                </div>
-                <div class="flow-arrow">⬇️</div>
-                <div class="flow-step">
-                    <strong>3. Behavior Implementation</strong><br>
-                    The ABAP code runs. It sees <code>quantity = -5</code>. It appends to <code>failed</code> and <code>reported</code>.
-                </div>
-                <div class="flow-arrow">⬇️</div>
-                <div class="flow-step" style="border-left-color: #f44336;">
-                    <strong>4. Database (Abort)</strong><br>
-                    Because the <code>failed</code> table is not empty, the Framework <strong>cancels</strong> the database save. The table remains clean.
-                </div>
-                <div class="flow-arrow">⬇️</div>
-                <div class="flow-step" style="border-left-color: var(--success-color);">
-                    <strong>5. Response to AI (HTTP 400)</strong><br>
-                    The API sends back the error message: <em>"Integration Error: AI extracted invalid quantity!"</em>
-                </div>
-            </div>
-        </div>
-
+  <div class="panel">
+    <label for="outputText">Ausgabe</label>
+    <textarea id="outputText" placeholder="Text erscheint hier..." readonly></textarea>
+    <div class="btns">
+      <button onclick="copyOutput()">Kopieren</button>
+      <button class="sec" onclick="selectOutput()">Markieren</button>
     </div>
+    <div class="counter" id="counter2">0 Zeichen</div>
+  </div>
+</div>
 
-    <script>
-        function showTab(tabId, element) {
-            const sections = document.querySelectorAll('.code-section');
-            sections.forEach(sec => sec.classList.remove('active'));
+<div class="toast" id="toast">Kopiert ✅</div>
 
-            const navItems = document.querySelectorAll('.nav-item');
-            navItems.forEach(item => item.classList.remove('active'));
+<script>
+const input = document.getElementById('inputText');
+const output = document.getElementById('outputText');
 
-            document.getElementById(tabId).classList.add('active');
-            element.classList.add('active');
-        }
-    </script>
+input.addEventListener('input', () => {
+  document.getElementById('counter1').textContent = input.value.length + ' Zeichen';
+});
+
+function transport() {
+  output.value = input.value;
+  document.getElementById('counter2').textContent = output.value.length + ' Zeichen';
+  output.focus();
+  output.select();
+}
+
+function copyOutput() {
+  if (!output.value) output.value = input.value;
+  output.select();
+  output.setSelectionRange(0, 999999);
+  navigator.clipboard.writeText(output.value).then(showToast).catch(() => {
+    document.execCommand('copy');
+    showToast();
+  });
+}
+
+function selectOutput() {
+  if (!output.value) output.value = input.value;
+  output.focus();
+  output.select();
+}
+
+function clearAll() {
+  input.value = '';
+  output.value = '';
+  document.getElementById('counter1').textContent = '0 Zeichen';
+  document.getElementById('counter2').textContent = '0 Zeichen';
+  input.focus();
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 1500);
+}
+</script>
+
 </body>
 </html>
